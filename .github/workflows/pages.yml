@@ -3,7 +3,7 @@ name: Web (GitHub Pages)
 on:
   push:
     branches: ['main', 'claude/regenerate-video-game-code-f0xg92']
-    paths: ['index.html', 'src/**', 'arcfall/**', 'manifest.webmanifest', 'icon.svg', '.github/workflows/pages.yml']
+    paths: ['index.html', 'src/**', 'manifest.webmanifest', 'icon.svg', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,6 @@ jobs:
           mkdir -p site
           cp index.html manifest.webmanifest icon.svg site/
           cp -r src site/
-          mkdir -p site/arcfall && cp arcfall/index.html arcfall/game.js site/arcfall/
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -6,8 +6,8 @@ Il tourne dans le navigateur et sur Android.
 Ione, dernière gardienne des cloches, traverse cinq royaumes pour reprendre les cinq éclats
 de la Cloche-Soleil et ramener le jour.
 
-> Le dépôt contient aussi **[Arcfall](arcfall/README.md)**, un run-and-gun d'exploration
-> façon Amiga (dossier `arcfall/`, jouable en ouvrant `arcfall/index.html`).
+> **Arcfall**, le run-and-gun d'exploration façon Amiga créé ici, a maintenant son propre dépôt :
+> [Laurent-67370/arcfall](https://github.com/Laurent-67370/arcfall).
 
 ## Contenu
 
