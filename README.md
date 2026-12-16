@@ -6,6 +6,9 @@ Il tourne dans le navigateur et sur Android.
 Ione, dernière gardienne des cloches, traverse cinq royaumes pour reprendre les cinq éclats
 de la Cloche-Soleil et ramener le jour.
 
+> Le dépôt contient aussi **[Arcfall](arcfall/README.md)**, un run-and-gun d'exploration
+> façon Amiga (dossier `arcfall/`, jouable en ouvrant `arcfall/index.html`).
+
 ## Contenu
 
 - **5 royaumes** : Bois de Mousseveille, Aqueduc Englouti, Dunes de Verre, Flèche des Rouages,
