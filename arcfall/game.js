@@ -18,7 +18,7 @@ function resize() {
   cvs.width = Math.floor(innerWidth * DPR);
   cvs.height = Math.floor(innerHeight * DPR);
   S = Math.min(cvs.width / W, cvs.height / H);
-  if (S >= 2) S = Math.floor(S);
+  if (S >= 2 && !(window.ArcfallNative || matchMedia('(pointer: coarse)').matches)) S = Math.floor(S); // échelle entière au bureau, plein écran sur mobile
   OX = Math.floor((cvs.width - W * S) / 2);
   OY = Math.floor((cvs.height - H * S) / 2);
   vignette = document.createElement('canvas');
@@ -214,13 +214,20 @@ addEventListener('mouseup', e => { if (e.button === 0) mouse.l = false; if (e.bu
 cvs.addEventListener('contextmenu', e => e.preventDefault());
 
 // tactile
-const touch = { on: false, stick: null, btn: {} };
+const NATIVE = window.ArcfallNative || null; // pont fourni par l'application Android
+const native = { btn: {}, aimX: 0, aimY: 0 };
+window.__nativeKey = (b, down) => { native.btn[b] = down; AU.unlock(); };
+window.__nativeAim = (x, y) => { native.aimX = x; native.aimY = y; };
+window.__nativePause = () => { if (state === 'play') { state = 'pause'; AU.arc(false); } };
+function vibrate(ms) { try { if (NATIVE) NATIVE.vibrate(ms); else if (touch.on && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* pas de vibreur */ } }
+const touch = { on: !!NATIVE || matchMedia('(pointer: coarse)').matches, stick: null, btn: {}, tap: false, latch: {} };
 const TBTN = [
   { id: 'jump', label: 'SAUT', rx: 0.90, ry: 0.80, r: 0.075 },
   { id: 'fire', label: 'TIR', rx: 0.76, ry: 0.86, r: 0.065 },
   { id: 'arc', label: 'ARC', rx: 0.74, ry: 0.64, r: 0.055 },
   { id: 'roll', label: 'GYRO', rx: 0.90, ry: 0.56, r: 0.05 },
   { id: 'nova', label: 'NOVA', rx: 0.62, ry: 0.86, r: 0.045 },
+  { id: 'swap', label: 'ARME', rx: 0.62, ry: 0.66, r: 0.04 },
   { id: 'pause', label: 'II', rx: 0.95, ry: 0.08, r: 0.035 },
 ];
 function btnAt(px, py) {
@@ -230,12 +237,13 @@ function btnAt(px, py) {
 }
 function handleTouches(e) {
   e.preventDefault(); AU.unlock(); touch.on = true;
+  if (e.type === 'touchstart') touch.tap = true;
   const btn = {}; let stillStick = false;
   for (const t of e.touches) {
     const px = t.clientX * DPR, py = t.clientY * DPR;
     if (touch.stick && t.identifier === touch.stick.id) { touch.stick.x = px; touch.stick.y = py; stillStick = true; continue; }
     const b = btnAt(px, py);
-    if (b) btn[b] = true;
+    if (b) { btn[b] = true; if (e.type === 'touchstart' && !touch.btn[b]) touch.latch[b] = true; }
     else if (px < cvs.width * 0.5 && !touch.stick) { touch.stick = { id: t.identifier, ox: px, oy: py, x: px, y: py }; stillStick = true; }
   }
   if (!stillStick) touch.stick = null;
@@ -278,9 +286,17 @@ function readInput() {
       const dx = (st.x - st.ox) / m, dy = (st.y - st.oy) / m;
       if (dx > 0.5) x = 1; if (dx < -0.5) x = -1; if (dy < -0.6) up = true; if (dy > 0.6) down = true;
     }
-    const b = touch.btn;
-    if (b.jump) jump = true; if (b.fire) fire = true; if (b.arc) arc = true; if (b.roll) roll = true; if (b.nova) nova = true; if (b.pause) pause = true;
+    const b = Object.assign({}, touch.latch, touch.btn); touch.latch = {};
+    if (b.jump) jump = true; if (b.fire) fire = true; if (b.arc) arc = true; if (b.roll) roll = true; if (b.nova) nova = true; if (b.pause) pause = true; if (b.swap) swap = true;
+    // dans les menus, toucher n'importe où valide
+    if (touch.tap && state !== 'play' && state !== 'pause') jump = true;
+    touch.tap = false;
   }
+  const nb = native.btn;
+  if (nb.left) x = -1; if (nb.right) x = 1; if (nb.up) up = true; if (nb.down) down = true;
+  if (nb.jump) jump = true; if (nb.fire) fire = true; if (nb.arc) arc = true; if (nb.roll) roll = true;
+  if (nb.nova) nova = true; if (nb.swap) swap = true; if (nb.start) pause = true;
+  if (native.aimX * native.aimX + native.aimY * native.aimY > 0.25) { sx = native.aimX; sy = native.aimY; fire = fire || !arc; }
   Object.assign(inp, { x, up, down, jump, fire, arc, roll, nova, pause, swap });
   for (const n of ['jump', 'roll', 'nova', 'pause', 'swap', 'fire']) { pressed[n] = inp[n] && !prev[n]; prev[n] = inp[n]; }
   // visée
@@ -601,13 +617,13 @@ function setHeight(p, h) {
 function hurtPlayer(dmg, fromX) {
   const p = P; if (p.inv > 0 || p.dead || state !== 'play') return;
   if (p.rolled) dmg = Math.ceil(dmg * 0.5);
-  p.hp -= dmg; p.inv = 1.2; AU.sfx.hurt(); addShake(5); hitstop = 0.06; flash = 0.15;
+  p.hp -= dmg; p.inv = 1.2; AU.sfx.hurt(); vibrate(60); addShake(5); hitstop = 0.06; flash = 0.15;
   p.vx = (p.x + p.w / 2 < fromX ? -1 : 1) * 170; p.vy = -280;
   for (let i = 0; i < 8; i++) part(p.x + 6, p.y + 10, R(-120, 120), R(-160, 20), 0.4, '#ff3d6a', 2, true);
   if (p.hp <= 0) killPlayer();
 }
 function killPlayer() {
-  const p = P; p.dead = true; p.deadT = 2.2; p.hp = 0; AU.arc(false);
+  const p = P; p.dead = true; p.deadT = 2.2; p.hp = 0; AU.arc(false); vibrate(300);
   explode(p.x + 6, p.y + 10, 40, true);
   for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; part(p.x + 6, p.y + 10, Math.cos(a) * 180, Math.sin(a) * 180, 1, '#4ff0ff', 3, true); }
 }
@@ -728,7 +744,7 @@ function fireWeapon(p) {
   for (let i = 0; i < 2; i++) part(ox, oy, Math.cos(a) * 60 + R(-30, 30), Math.sin(a) * 60 + R(-30, 30), 0.08, WEAPONS[p.weapon].col, 2, true);
 }
 function doNova() {
-  P.novas--; AU.sfx.nova(); flash = 0.5; addShake(12); novaFx = 1; hitstop = 0.1;
+  P.novas--; AU.sfx.nova(); vibrate(200); flash = 0.5; addShake(12); novaFx = 1; hitstop = 0.1;
   ebul.length = 0;
   for (const e of ents) if (e.alive && isEnemy(e) && onScreen(e, 20)) damageEnt(e, 30);
   if (boss && boss.alive && boss.state !== 'intro') damageBoss(40);
@@ -917,7 +933,7 @@ function updateBoss(dt) {
         b.vy += 1800 * dt; b.y += b.vy * dt;
         const floor = 38 * T - b.h;
         if (b.y >= floor) {
-          b.y = floor; b.sub = 2; b.st = 0; AU.sfx.slam(); addShake(10);
+          b.y = floor; b.sub = 2; b.st = 0; AU.sfx.slam(); addShake(10); vibrate(120);
           for (const d of [-1, 1]) ents.push({ type: 'wave', x: cx - 9 + d * 30, y: 38 * T - 14, w: 18, h: 14, vx: d * 190 * fast, life: 3, alive: true, t: 0, hitT: 0, dmg: 20, hp: 1 });
           for (let i = 0; i < 20; i++) part(cx + R(-30, 30), 38 * T, R(-200, 200), R(-200, -40), 0.6, '#9f8fbf', 3, false, 600);
         }
@@ -1366,6 +1382,18 @@ function renderHUD(cx, cy) {
   if (touch.on) drawTouch();
 }
 function controlsHelp(y0) {
+  if (touch.on) {
+    const L = [
+      ['Stick (moitié gauche)', 'bouger · viser haut / bas · accroupi'],
+      ['SAUT', 'sauter (stick bas + SAUT : traverser)'],
+      ['TIR · ARC', 'tirer · arc électrique (maintenir)'],
+      ['GYRO', 'boule, puis TIR pour poser des mines'],
+      ['NOVA · ARME', 'smart bomb · changer d\'arme'],
+      ['Manette Bluetooth', 'A saut · X/RT tir · LB arc · B gyro · Y nova · stick droit = visée'],
+    ];
+    L.forEach(([a, b], i) => { txt(a, W / 2 - 8, y0 + i * 12, 6, '#ffd36b', 'right'); txt(b, W / 2 + 8, y0 + i * 12, 6, '#d9e3f0', 'left'); });
+    return;
+  }
   const L = [
     ['Bouger / viser', 'Flèches ou WASD · souris'],
     ['Sauter', 'Espace / Z  (Bas+Saut : traverser)'],

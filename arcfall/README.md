@@ -29,6 +29,30 @@ python3 -m http.server 8000   # puis http://localhost:8000/arcfall/
 
 Sur écran tactile, un stick virtuel et des boutons s'affichent.
 
+## Android
+
+Le dossier `arcfall/android/` contient l'application Android (Kotlin). Le jeu y est embarqué
+tel quel : c'est le même `index.html` + `game.js`, copié dans l'APK à la compilation et servi
+en local, donc il tourne entièrement **hors ligne**.
+
+- plein écran immersif en paysage, écran maintenu allumé ;
+- commandes tactiles : stick virtuel sur la moitié gauche, boutons SAUT, TIR, ARC, GYRO,
+  NOVA, ARME et pause ; toucher l'écran valide les menus ;
+- manettes Bluetooth : A saut, X/RT tir, LB/LT arc, B gyro, Y nova, RB/Select arme,
+  Start pause, **stick droit pour viser à 360°** ;
+- vibrations (coup reçu, écrasement du boss, nova, mort) ;
+- pause avec le bouton Retour et quand on quitte l'application ; record sauvegardé.
+
+**Installer l'APK** : le workflow GitHub Actions `Arcfall APK` compile l'application à chaque
+push qui touche `arcfall/`. Sur la branche principale, il publie `arcfall.apk` dans la release
+**arcfall-apk** du dépôt : téléchargez-le sur le téléphone, ouvrez-le et autorisez
+l'installation depuis cette source. Sur les autres branches, l'APK est dans l'onglet
+*Actions* → exécution → artefact `arcfall-apk`.
+
+En local : `cd arcfall/android && ./gradlew assembleDebug` (Android SDK requis), ou ouvrez
+`arcfall/android/` dans Android Studio. L'APK « release » est signé avec la clé de debug pour
+s'installer directement ; remplacez-la par votre propre clé avant une publication sur un store.
+
 ## Contenu
 
 - **Un grand secteur** en cinq zones : terres de braise, ascension, crête et caverne, champ
@@ -66,4 +90,3 @@ et `god()`.
 - D'autres secteurs (glace, usine, cité engloutie) et un écran de sélection.
 - Un éditeur de niveau qui exporte la liste des `rect()`.
 - Des réglages (difficulté, touches, volume) et des tableaux de scores en ligne.
-- Un portage Android en réutilisant l'application WebView du dossier `android/`.
