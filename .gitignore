@@ -6,3 +6,7 @@ android/local.properties
 *.iml
 .idea/
 .DS_Store
+tennis/android/.gradle/
+tennis/android/build/
+tennis/android/app/build/
+tennis/android/local.properties

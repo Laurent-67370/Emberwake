@@ -9,6 +9,8 @@ de la Cloche-Soleil et ramener le jour.
 > **Arcfall**, le run-and-gun d'exploration façon Amiga créé ici, a maintenant son propre dépôt :
 > [Laurent-67370/arcfall](https://github.com/Laurent-67370/arcfall).
 
+> **Ligne de Fond**, une simulation de tennis 3D pour Android, est dans [`tennis/`](tennis/README.md).
+
 ## Contenu
 
 - **5 royaumes** : Bois de Mousseveille, Aqueduc Englouti, Dunes de Verre, Flèche des Rouages,

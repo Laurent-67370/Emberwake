@@ -1,0 +1,42 @@
+name: Ligne de Fond (APK)
+
+on:
+  push:
+    branches: ['**']
+    paths: ['tennis/**', '.github/workflows/tennis-android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Simulated matches
+        run: node tennis/tools/sim.mjs courts
+      - name: Build the APK
+        working-directory: tennis/android
+        run: |
+          chmod +x gradlew
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/ligne-de-fond.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ligne-de-fond-apk
+          path: ligne-de-fond.apk
+      - name: Publish the APK as a direct download (release "tennis-apk")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete tennis-apk --yes --cleanup-tag || true
+          gh release create tennis-apk ligne-de-fond.apk --target "$GITHUB_SHA" --latest=false \
+            --title "Ligne de Fond — APK Android" \
+            --notes "Téléchargez ligne-de-fond.apk sur votre téléphone, ouvrez-le et autorisez l'installation depuis cette source. Version construite depuis ${GITHUB_SHA::7}."

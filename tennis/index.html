@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#10231c">
+<title>Ligne de Fond</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="board"></div>
+  <div id="speed"></div>
+  <div id="msg"></div>
+  <div id="gauge"><i></i><b></b></div>
+  <div id="after"></div>
+  <div id="topbtns"><button data-act="cam" aria-label="Changer de caméra"><svg viewBox="0 0 24 24"><path d="M4 7h10v10H4zM14 11l6-3v8l-6-3z"/></svg></button><button data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
+  <div id="touch">
+    <div id="stickzone"></div><div id="stick"><i></i></div>
+    <div id="shots">
+      <button data-shot="lob">Lob</button><button data-shot="drop">Amortie</button><button data-shot="slice">Slicé</button><button data-shot="flat">À plat</button><button data-shot="top" class="main">Lifté</button>
+    </div>
+  </div>
+</div>
+<div id="replay" hidden></div>
+<div id="screen"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
