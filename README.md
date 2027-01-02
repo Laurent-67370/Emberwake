@@ -100,3 +100,8 @@ node tools/playtest.mjs all     # bot de test (Playwright requis)
 node tools/smoke.mjs <dossier>  # captures d'écran de chaque scène
 node tools/print-levels.mjs     # affiche les niveaux en ASCII
 ```
+
+## Aussi dans ce dépôt
+
+[`timonier/`](timonier/README.md) : un agent qui pilote un navigateur ou le téléphone, portage
+Android indépendant du fonctionnement de NOCA.

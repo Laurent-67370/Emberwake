@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Timonier</string>
+    <string name="phone_service_description">Permet à Timonier de voir l\'écran et d\'agir dessus pendant une tâche que vous avez lancée. En dehors d\'une tâche, rien n\'est lu. Pendant une tâche, des captures de l\'écran sont envoyées au fournisseur de modèle que vous avez configuré.</string>
+</resources>
