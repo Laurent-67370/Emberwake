@@ -19,6 +19,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.timonier.BuildConfig
 import org.timonier.MainActivity
 import org.timonier.Runtime
 import org.timonier.core.Autonomy
@@ -93,7 +94,7 @@ private fun HomeScreen(activity: MainActivity, runtime: Runtime, settings: Setti
                 Panel {
                     OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Que doit faire l'agent ?") }, minLines = 3,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    if (BuildConfig.PHONE) SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         TargetKind.entries.forEachIndexed { i, t ->
                             SegmentedButton(config.target == t, { settings.save(config.copy(target = t)) }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(t.label, maxLines = 1) }
                         }

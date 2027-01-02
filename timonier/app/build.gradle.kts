@@ -13,8 +13,16 @@ android {
         // 30 is the first version where an accessibility service can take screenshots.
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
+    }
+
+    // Play Protect blocks sideloaded apps that declare an accessibility service, so the edition
+    // meant for direct installation does not have one.
+    flavorDimensions += "edition"
+    productFlavors {
+        create("navigateur") { dimension = "edition"; buildConfigField("boolean", "PHONE", "false") }
+        create("complet") { dimension = "edition"; buildConfigField("boolean", "PHONE", "true") }
     }
 
     buildTypes {

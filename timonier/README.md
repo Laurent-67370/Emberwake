@@ -12,13 +12,21 @@ Le code est original. Le projet n'est ni affilié à NVIDIA, ni approuvé par el
 
 Il faut Android 11 ou plus récent.
 
-1. Installez l'APK et ouvrez **Timonier**.
+1. Installez l'APK `navigateur` et ouvrez **Timonier**.
 2. Touchez **Relier un modèle**, choisissez un fournisseur et collez votre clé.
 3. Touchez **Choisir** pour prendre un modèle qui accepte les images, puis **Tester et enregistrer**.
 4. Écrivez une tâche, ou prenez un exemple, et touchez **Lancer la tâche**.
 
-Pour agir dans vos propres apps, choisissez **Ce téléphone** : l'app vous guide pour activer
-l'accès à l'écran. Le **Navigateur isolé** n'a besoin d'aucune autorisation.
+### Deux éditions
+
+| Édition | Agit dans | Installation |
+|---|---|---|
+| `navigateur` | le navigateur isolé | directe, sans service d'accessibilité |
+| `complet` | le navigateur isolé et vos apps (**Ce téléphone**) | par `adb install`, depuis un ordinateur |
+
+Play Protect peut bloquer l'édition `complet` installée depuis le téléphone, car elle déclare un
+service d'accessibilité, un accès puissant dont abusent certaines arnaques. Ne la choisissez que
+si vous acceptez cet accès.
 
 ## Correspondance avec le guide NOCA
 
@@ -55,7 +63,7 @@ importants.
 ## Compiler
 
 ```bash
-cd timonier && ./gradlew testDebugUnitTest assembleRelease
+cd timonier && ./gradlew testNavigateurDebugUnitTest assembleRelease
 ```
 
 L'APK de version est signé avec la clé de débogage, pour s'installer directement. Utilisez votre

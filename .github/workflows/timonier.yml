@@ -22,8 +22,8 @@ jobs:
         working-directory: timonier
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+          ./gradlew --no-daemon testNavigateurDebugUnitTest lintNavigateurDebug lintCompletDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: timonier-apk
-          path: timonier/app/build/outputs/apk/release/*.apk
+          path: timonier/app/build/outputs/apk/**/release/*.apk

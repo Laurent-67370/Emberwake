@@ -6,6 +6,7 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.timonier.BuildConfig
 import org.timonier.core.Autonomy
 import org.timonier.core.Endpoint
 import org.timonier.core.TargetKind
@@ -47,7 +48,7 @@ class Settings(context: Context) {
         ),
         prefs.getBoolean("verified", false),
         prefs.getInt("maxPredictions", 80),
-        TargetKind.entries.firstOrNull { it.name == prefs.getString("target", null) } ?: TargetKind.BROWSER,
+        TargetKind.entries.firstOrNull { BuildConfig.PHONE && it.name == prefs.getString("target", null) } ?: TargetKind.BROWSER,
         Autonomy.entries.firstOrNull { it.name == prefs.getString("autonomy", null) } ?: Autonomy.ASK_ALL,
     )
 

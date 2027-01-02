@@ -111,7 +111,7 @@ fun SettingsScreen(activity: MainActivity, runtime: Runtime, settings: Settings,
                     FilledTonalButton(close, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Créer une tâche") }
                 }
             }
-            Panel {
+            if (BuildConfig.PHONE) Panel {
                 Title("Accès à l'écran du téléphone")
                 Text(if (phone != null) "✓ Activé. L'écran n'est lu que pendant une tâche « Ce téléphone »." else "Facultatif. Nécessaire seulement pour agir dans vos apps. Le navigateur isolé s'en passe.")
                 OutlinedButton({ if (phone != null) openAccessibility(activity) else guide = true }) { Text(if (phone != null) "Gérer ou désactiver" else "Activer") }
